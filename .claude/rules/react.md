@@ -47,7 +47,7 @@ const { data, isLoading } = useApiQuery(["erc721/templates", search], (api, sign
 
 - Forms are react-hook-form through the shared `FormWrapper` / `FormDialog`, with a zod schema. yup is not used any more: an existing yup schema is moved to zod when its form is touched, never extended. Rich text is Lexical (`@ethberry/mui-inputs-lexical`, `LexicalTextEditor`); draft-js is not used any more. The schema validates; `onSubmit` receives the values the inputs hold, not the schema's transformed output, and the API gets them as they are.
 - `initialValues` contain exactly the fields the form edits; an entity from a list carries relations and timestamps the API must not receive.
-- A value set by code that represents a user action uses `setValue(name, value, { shouldDirty: true, shouldValidate: true })`, otherwise the dialog's submit stays disabled. Lists of fields use `useFieldArray` with `field.id` as the key.
+- A value set by code that represents a user action uses `setValue(name, value, { shouldDirty: true })`, otherwise the dialog's submit stays disabled; `shouldValidate` is not needed, because mui-form's FormWrapper validates every value set by code. Lists of fields use `useFieldArray` with `field.id` as the key.
 - Read other fields with `useWatch({ name })` for exactly the fields needed, not the whole form — except components that react to any change by design (auto-save).
 - A control does not reset a form it does not own (no `form.reset` in an input's cleanup).
 
