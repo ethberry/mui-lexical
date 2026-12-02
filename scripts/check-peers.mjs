@@ -107,22 +107,39 @@ for (const path of manifests) {
   }
 }
 
+// a peer range is one range, never a disjunction (`versions` rule): `^8.0.0 || ^9.0.0` lets a consumer stay on a major
+// the package is no longer built and tested against
+const disjunctions = [];
 const stale = [];
 for (const path of manifests) {
   const pkg = JSON.parse(readFileSync(path, "utf8"));
   for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
+    if (range.includes("||")) {
+      disjunctions.push(`${path}: peer ${name} ${range} is a disjunction`);
+      continue;
+    }
     const version = local.get(name);
     if (!version) {
       continue;
     }
     const major = Number(version.split(".")[0]);
-    const allowed = range.split("||").map(part => Number((/\d+/.exec(part) ?? ["-1"])[0]));
+    const allowed = Number((/\d+/.exec(range) ?? ["-1"])[0]);
     // a range ahead of the version field is this release's new major, which lerna has not written yet; only a range
     // that stops below the repository's own version is stale
-    if (Math.max(...allowed) < major) {
+    if (allowed < major) {
       stale.push(`${path}: peer ${name} ${range} is older than the ${name} of this repository (${version})`);
     }
   }
+}
+
+if (disjunctions.length) {
+  for (const line of disjunctions) {
+    console.error(line);
+  }
+  console.error(
+    `\n${disjunctions.length} peer ${disjunctions.length === 1 ? "range is a disjunction" : "ranges are disjunctions"}: a peer range is one ^ or ~ range, the major the package is built and tested against.`,
+  );
+  process.exitCode = 1;
 }
 
 if (stale.length) {
@@ -130,7 +147,7 @@ if (stale.length) {
     console.error(line);
   }
   console.error(
-    `\n${stale.length} stale peer ${stale.length === 1 ? "range" : "ranges"} on a package of this repository: lerna never updates a peer range, so widen or raise it by hand in the PR that needs it.`,
+    `\n${stale.length} stale peer ${stale.length === 1 ? "range" : "ranges"} on a package of this repository: lerna never updates a peer range, so raise it by hand in the PR that needs it.`,
   );
   process.exitCode = 1;
 }
