@@ -26,7 +26,7 @@ How the packages of this repository are built, what goes into a published packag
 
 - Exact versions in `dependencies` / `devDependencies`; a range only in `peerDependencies`, one `^` range, never an OR (`^12.0.0`, not `^11.0.0 || ^12.0.0`), starting at the devDependency version it is built and tested with.
 - A library that owns shared state (React, MUI, react-hook-form, Nest, wagmi, firebase, …) or that the consuming app also installs (viem) is a peer plus an exact devDependency, never a pinned dependency: a pinned copy is a second context / DI container, or pins the app's version.
-- `npm run check:peers` (`scripts/check-peers.mjs`, also the first step of `npm run test`) fails when a package from its `SHARED` list is a plain dependency; `--fix` moves it to peer + devDependency.
+- `npm run check:peers` (`scripts/check-peers.mjs`, also the first step of `npm run test`) fails when a package from its `SHARED` list is a plain dependency, or when a peer range is a disjunction (`||`); `--fix` moves a pinned one to peer + devDependency.
 
 ## Versions
 
