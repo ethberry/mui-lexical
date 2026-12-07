@@ -11,4 +11,3 @@
 
 - [0001. Lexical is pinned to an exact version](adr/0001-lexical-pinned-exactly.md) — exact `@lexical/*` pins, released
   together with every Lexical update
-
