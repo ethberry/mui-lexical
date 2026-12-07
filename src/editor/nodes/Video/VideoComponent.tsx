@@ -10,6 +10,9 @@ export interface IVideoNodeProps {
 
 export const VideoComponent = (props: IVideoNodeProps) => {
   const { provider } = props;
+  if (!props.embedUrl) {
+    return null;
+  }
   const title = provider === "youtube" ? "YouTube video" : provider === "vimeo" ? "Vimeo video" : "Video";
 
   return (

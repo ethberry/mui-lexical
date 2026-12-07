@@ -59,9 +59,15 @@ export class VideoNode extends DecoratorNode<React.JSX.Element> {
     this.__originalUrl = props.originalUrl;
   }
 
+  // A stored document comes from outside: the embed URL is built again by the parser, so only the allowed hosts are
+  // embedded. A URL the parser does not accept leaves the node without an embed.
   static importJSON(serializedNode: SerializedVideoNode): VideoNode {
     const { provider, videoId, embedUrl, startAt, originalUrl } = serializedNode;
-    return new VideoNode({ provider, videoId, embedUrl, startAt, originalUrl });
+    const parsed = parseVideoUrl(embedUrl);
+    if (!parsed) {
+      return new VideoNode({ provider, videoId, embedUrl: "", startAt, originalUrl });
+    }
+    return $createVideoNode({ ...parsed, originalUrl });
   }
 
   exportJSON(): SerializedVideoNode {
@@ -119,6 +125,9 @@ export class VideoNode extends DecoratorNode<React.JSX.Element> {
   exportDOM(): { element: HTMLElement } {
     const wrapper = document.createElement("div");
     wrapper.className = "lexical-video";
+    if (!this.__embedUrl) {
+      return { element: wrapper };
+    }
     const inner = document.createElement("div");
     inner.className = "lexical-video__inner";
     const iframe = document.createElement("iframe");

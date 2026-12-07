@@ -11,6 +11,18 @@ string; the node types they know are `MuiLexicalNodes` (rich text, lists, check 
 highlighting, links, images, inline images, videos, horizontal rules). A document with an unknown node type fails to
 load.
 
+## Videos: allowed hosts
+
+A video node embeds only YouTube and Vimeo. `parseVideoUrl` (`src/editor/utils/parseVideoUrl.ts`) accepts `youtu.be`,
+`youtube.com`, `youtube-nocookie.com`, `vimeo.com` and `player.vimeo.com` (a subdomain of the first three counts, a
+host that only ends with the same letters does not) and builds the embed URL itself, on
+`https://www.youtube-nocookie.com/embed/<id>` or `https://player.vimeo.com/video/<id>`.
+
+- Pasted URLs and imported HTML (`importDOM`) become video nodes only when the parser accepts them.
+- A stored document is not trusted: `importJSON` builds the embed URL again from the stored `embedUrl`. A URL the
+  parser rejects leaves the node with no embed URL; it renders nothing and exports an empty `div.lexical-video`.
+  The rest of the document still loads (`src/editor/nodes/Video/VideoNode.test.tsx`).
+
 ## Media nodes: empty values
 
 The playground code treats an empty value as missing in these places; a change must keep it:
