@@ -36,5 +36,6 @@
   "transformIgnorePatterns": [
     "/node_modules/(?!(@lexical/|lexical)/)"
   ],
+  "reporters": ["default"],
   "verbose": true
 }
