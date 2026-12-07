@@ -35,5 +35,6 @@
   },
   "transformIgnorePatterns": [
     "/node_modules/(?!(@lexical/|lexical)/)"
-  ]
+  ],
+  "verbose": true
 }
