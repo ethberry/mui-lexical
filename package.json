@@ -33,7 +33,7 @@
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@ethberry/cross-env": "0.0.5",
-    "@ethberry/eslint-config": "5.0.14",
+    "@ethberry/eslint-config": "5.1.0",
     "@jest/globals": "30.5.2",
     "@lexical/react": "0.54.0",
     "@mui/material": "9.5.0",
