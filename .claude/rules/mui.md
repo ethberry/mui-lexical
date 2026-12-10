@@ -19,10 +19,10 @@ Adds to the `react` rule. The code base is on MUI with emotion; the legacy `@mui
 - The variable from `useTheme()` is called `theme`.
 
 ```ts
-// Bad: component file, hard-coded color and size
+// ❌ BAD — component file, hard-coded color and size
 <Box style={{ marginTop: "64px", color: "#f77423" }} />
 
-// Good: styled.ts
+// ✅ GOOD — styled.ts
 export const StyledRoot = styled(Box)(({ theme }) => ({
   marginTop: theme.spacing(8),
   color: theme.palette.warning.main,
@@ -45,6 +45,22 @@ export const StyledRoot = styled(Box)(({ theme }) => ({
 - A form input takes its state from the form (`useFormContext` + `Controller`, or `useController`), never its own `useState` for the value.
 - Label, placeholder and error text follow the shared ids: `form.labels.<name>`, `form.placeholders.<name>`, and the error message id from the schema formatted with the label. A new input reuses the core inputs (`TextInput`, `NumberInput`, `SelectInput`, …) instead of a bare `TextField`.
 - Inputs set `error={Boolean(error)}` and a `data-testid`; layout defaults (`variant`, `fullWidth`, margins) come from the core inputs, not from each form.
+
+### `form.validations` holds only the standard errors
+
+The user's rule (2026-12-07): `form.validations.*` holds only the validity states of the HTML standard, as MDN lists them for `ValidityState`: `badInput`, `customError`, `patternMismatch`, `rangeOverflow`, `rangeUnderflow`, `stepMismatch`, `tooLong`, `tooShort`, `typeMismatch`, `valid`, `valueMissing`. Nothing else goes there.
+
+- An error of a page, a mechanic or a module (a duplicate row, a weak password, a box that is really a claim, a total that does not add up) gets its message under that page or module: `pages.<page>.errors.<name>`, `<module>.errors.<name>` in the app's localization, and the schema or the API returns that id.
+- A new error is first checked against the standard list: a value too big is `rangeOverflow`, a wrong format is `patternMismatch`; only a rule the standard has no word for gets a key of its own, outside `form.validations`.
+
+```json
+// ❌ BAD — module rules mixed into the standard errors
+"form": { "validations": { "valueMissing": "…", "fixedSetIsClaim": "…", "refProgramTotal": "…", "weak": "…" } }
+
+// ✅ GOOD — the standard errors only; the module's own errors under the module
+"form": { "validations": { "valueMissing": "…", "rangeOverflow": "…" } },
+"pages": { "loot": { "errors": { "fixedSetIsClaim": "…" } }, "referral": { "errors": { "programTotal": "…" } } }
+```
 
 ## Dialogs, progress, notifications
 

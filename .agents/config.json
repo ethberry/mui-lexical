@@ -3,7 +3,7 @@
     "typescript",
     "react",
     "npm-workspaces",
-    "jest",
+    "vitest",
     "storybook"
   ],
   "targets": [

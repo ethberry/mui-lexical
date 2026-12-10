@@ -101,7 +101,7 @@ export const BlockFormatDropDown = ({
       code: () => formatCode(editor, blockType),
     };
     return clickActions;
-  }, [editor]);
+  }, [editor, blockType]);
 
   const Icon = formatBlockIcons[blockType];
 
