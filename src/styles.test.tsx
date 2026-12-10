@@ -1,7 +1,6 @@
-/// <reference types="@testing-library/jest-dom" />
-
 import React from "react";
 import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { Display, Editor } from "./index.js";
 

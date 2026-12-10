@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { describe, expect, it } from "vitest";
+
 // A server render (Next.js App Router, any SSR) loads the package in Node, where there is no document or window.
 // The built package is imported and the editor rendered to a string in a node process of its own (this suite runs
 // in jsdom). It reads dist: run the build first.

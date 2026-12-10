@@ -1,8 +1,7 @@
-/// <reference types="@testing-library/jest-dom" />
-
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { describe, expect, it } from "vitest";
 
 import { Display } from "../../../display/index.js";
 
