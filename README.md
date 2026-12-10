@@ -24,6 +24,7 @@ npm run install
 # Storybook Configuration
 
 Storybook is configured to work with:
+
 - **Webpack 5** - bundler
 - **TypeScript** - type checking
 - **Material-UI** - UI library
@@ -55,4 +56,3 @@ npm run build-storybook
 Stories are located in `src/**/*.stories.tsx`
 
 Example: `src/components/LexicalEditorWrapper/LexicalEditorWrapper.stories.tsx`
-

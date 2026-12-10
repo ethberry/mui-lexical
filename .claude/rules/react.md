@@ -31,16 +31,22 @@ paths:
 - `enabled` for dependent queries instead of conditional hooks; `placeholderData: keepPreviousData` for paginated lists.
 
 ```tsx
-// Bad: server data in component state, no cache, no cancellation
+// ❌ BAD — server data in component state, no cache, no cancellation
 const [rows, setRows] = useState<ITemplate[]>([]);
 useEffect(() => {
   void api.fetchJson({ url: "/erc721/templates" }).then(setRows);
 }, []);
 
-// Good
-const { data, isLoading } = useApiQuery(["erc721/templates", search], (api, signal) =>
-  api.fetchJson({ url: "/erc721/templates", data: search, signal }),
-);
+// ✅ GOOD — named options (@ethberry/react-hooks 8.5.0)
+const { data, isLoading } = useApiQuery({
+  queryKey: ["erc721/templates", search],
+  queryFn: ({ api, signal }) => api.fetchJson({ url: "/erc721/templates", data: search, signal }),
+});
+
+const { mutateAsync } = useApiMutation<ITemplate, ITemplateUpdateDto>({
+  mutationFn: ({ api, values }) => api.fetchJson({ url: `/erc721/templates/${id}`, method: "PUT", data: values }),
+  successMessage: "snackbar.updated",
+});
 ```
 
 ## Forms
@@ -55,6 +61,72 @@ const { data, isLoading } = useApiQuery(["erc721/templates", search], (api, sign
 
 - The provider tree is in one file per app. Interchangeable implementations (API/auth, storage, wallet connectors) are chosen there by import; other code imports the base package (`useApi`, `useUser`, `useStorage`, `useWallet`).
 - A package that owns a context is a peer of its users; the app declares it in its own dependencies.
+
+## Server and client components
+
+The owner, 2026-12-05, after an audit found it in three sites' home pages and in tools that shipped up to 2 MB of JSON. In the App Router `"use client"` makes that file **and everything it imports** browser JavaScript: the page's markup, its libraries, and every JSON file it imports, whole. It is the quickest way to silence "useState only works in Client Components", so it is easy to put in the wrong place. The page still works; only the visitor's download grows.
+
+- A page (`page.tsx`, `layout.tsx`) never starts with `"use client"`. It is a server component: it reads data and formats text on the server and renders the static part itself.
+- `"use client"` goes on the smallest component that needs the browser: state, effects, event handlers, browser APIs, a context hook. Ask of each part of a page "does this part need the browser?"; usually one button, field or tool does.
+- Text alone is not a reason: a server component formats messages with the app's server intl (react-intl's `createIntl`), not with `useIntl` or `<FormattedMessage>`.
+- A client component never imports a data file (`*.json`, Markdown, a generated table) to read a part of it. The page reads the file on the server and passes the client component only the values it uses, as props. Props are sent to the browser too, so pass the rows and fields shown, not the whole file.
+- A client component may import a whole data file only when the browser computes with all of it (a map palette, a WebAssembly generator's tables). Say so in a comment at the import.
+- Check with `next build`: a change that moves code across the boundary names the First Load JS of the affected routes before and after.
+
+```tsx
+// ❌ BAD — the whole page, the Markdown library and the guide text become browser JavaScript
+// app/[lang]/guide/page.tsx
+"use client";
+import { useState } from "react";
+import Markdown from "react-markdown";
+import guide from "@/content/guide.json";
+
+export default function GuidePage() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <article>
+      <Markdown>{guide.text}</Markdown>
+      <button onClick={() => navigator.clipboard.writeText(location.href).then(() => setCopied(true))}>
+        <FormattedMessage id={copied ? "guide.copied" : "guide.copyLink"} />
+      </button>
+    </article>
+  );
+}
+
+// ✅ GOOD — the page stays on the server; only the button is client code
+// app/[lang]/guide/page.tsx
+import Markdown from "react-markdown";
+import guide from "@/content/guide.json";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
+
+export default function GuidePage() {
+  return (
+    <article>
+      <Markdown>{guide.text}</Markdown>
+      <CopyLinkButton />
+    </article>
+  );
+}
+
+// components/CopyLinkButton/index.tsx
+("use client");
+export const CopyLinkButton: FC = () => {
+  const [copied, setCopied] = useState(false);
+  // …
+};
+```
+
+```tsx
+// ❌ BAD — a footer on every page carries a 60 KB file to show one string
+"use client";
+import generator from "@/lib/game/generator.json";
+export const Footer: FC = () => <FormattedMessage id="footer.version" values={{ version: generator.gameVersion }} />;
+
+// ✅ GOOD — the server reads the field; the browser gets one string
+// app/[lang]/layout.tsx (server)
+import generator from "@/lib/game/generator.json";
+<Footer gameVersion={generator.gameVersion} />;
+```
 
 ## Performance
 

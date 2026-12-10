@@ -27,9 +27,14 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 globalThis.ResizeObserver = class ResizeObserver {
+  // jsdom has no layout: Lexical and MUI may call these in tests, and nothing is ever observed
   observe() {
-    /* Lexical / MUI may call this in tests */
+    /* nothing to observe */
   }
-  unobserve() {}
-  disconnect() {}
+  unobserve() {
+    /* nothing to observe */
+  }
+  disconnect() {
+    /* nothing to observe */
+  }
 };

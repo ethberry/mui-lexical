@@ -18,12 +18,12 @@ Stories are optional; a component that has them keeps them working, because `tes
 - `title` is `"<Group>/<Name>"` with an existing group (`Input`, `Dialog`, `FileInput`, `MaskedInput`, `Progress`, `Component`, …).
 
 ```tsx
-// Bad
+// ❌ BAD
 // @ts-ignore
 import { Meta, StoryObj } from "@storybook/react-webpack5";
 export default { title: "Input/Text", component: TextInput } as Meta<typeof TextInput>;
 
-// Good
+// ✅ GOOD
 import type { Meta, StoryObj } from "@storybook/react-webpack5";
 const meta = { title: "Input/Text", component: TextInput, decorators: [withForm] } satisfies Meta<typeof TextInput>;
 export default meta;
