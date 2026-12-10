@@ -19,7 +19,7 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages. Released befor
 
 - Most of the editor (`src/editor`: nodes, plugins, UI) is ported from the Lexical playground and styled with its own CSS classes. It keeps them; the MUI styling rules apply only to the MUI wrapper around the editor.
 - All `lexical` / `@lexical/*` packages are on one exact version; update them together in one change.
-- ESM only (`nodenext`, `.js` in relative imports). Jest runs with `NODE_OPTIONS=--experimental-vm-modules`.
+- ESM only (`nodenext`, `.js` in relative imports). Tests run on Vitest (`vitest.config.ts`, jsdom; global mocks in `vitest.setup.ts`), with explicit imports from `vitest`.
 - The version is set by the release workflow (`npm version`), not by conventional commits.
 - Published as plain code, not obfuscated, on purpose: a single public package (ADR 0001 in ethberry/common-packages). Do not add an obfuscate step.
 

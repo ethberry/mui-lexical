@@ -1,8 +1,6 @@
-/// <reference types="@testing-library/jest-dom" />
-
-import { jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { describe, expect, it, vi } from "vitest";
 
 import { Editor } from "./Editor.js";
 import { editorStyles } from "./editorStyles.js";
@@ -45,8 +43,8 @@ describe("editor styles", () => {
 // (missing list keys, unknown props on a Fragment, emotion's ":first-child is potentially unsafe").
 describe("Editor with the toolbar", () => {
   it("renders without console errors or warnings", async () => {
-    const error = jest.spyOn(console, "error").mockImplementation(() => void 0);
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => void 0);
+    const error = vi.spyOn(console, "error").mockImplementation(() => void 0);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => void 0);
 
     render(
       <ThemeProvider theme={createTheme()}>

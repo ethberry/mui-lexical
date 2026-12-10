@@ -38,8 +38,6 @@
     "**/test-utils.ts",
     "**/test-utils.tsx",
     "**/test-globals.d.ts",
-    "**/jest.setup.ts",
-    "**/setup-jest.ts",
     "**/__mocks__/**"
   ],
   "include": ["src/**/*.ts", "src/**/*.tsx"]

@@ -8,7 +8,7 @@ How ESLint runs in this repository: the config, the local commands, the commit h
   devDependency, held on the 5.x line) and `eslint-plugin-storybook`'s `flat/recommended`; it adds no rules of its own.
 - The preset's rules cover the test files (`*.test.*`, `*.spec.*`) too, including `jest/no-focused-tests` as an
   error: a committed `.only` fails lint.
-- Ignored: `**/dist`, `**/storybook-static`, `eslint.config.mjs`, `jest.config.json`, `jest.setup.cjs`. A flat config
+- Ignored: `**/dist`, `**/storybook-static`, `eslint.config.mjs`. A flat config
   does not read `.gitignore`: a generated folder that is not in `ignores` is linted, and a type-aware run over a built
   bundle (the Storybook build) does not finish in reasonable time. A new build output folder goes into `ignores`.
 - The code ported from the Lexical playground (`src/editor`) is linted like the rest.

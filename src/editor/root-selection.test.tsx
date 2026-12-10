@@ -1,9 +1,7 @@
-/// <reference types="@testing-library/jest-dom" />
-
 import React from "react";
-import { jest } from "@jest/globals";
 import { act, render } from "@testing-library/react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { describe, expect, it, vi } from "vitest";
 
 import { Editor } from "./Editor.js";
 
@@ -17,7 +15,7 @@ describe("Editor with the selection on its root", () => {
       event.preventDefault();
     };
     window.addEventListener("error", onError);
-    const consoleError = jest.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
       errors.push(args[0]);
     });
 

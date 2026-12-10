@@ -7,13 +7,7 @@ import typescriptRules from "@ethberry/eslint-config/presets/tsx.mjs";
 
 export default [
   {
-    ignores: [
-      "**/dist",
-      "**/storybook-static",
-      "eslint.config.mjs",
-      "jest.config.json",
-      "jest.setup.cjs",
-    ],
+    ignores: ["**/dist", "**/storybook-static", "eslint.config.mjs"],
   },
 
   {
