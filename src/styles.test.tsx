@@ -2,7 +2,9 @@ import React from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Display, Editor } from "./index.js";
+import { Display } from "./display/index.js";
+
+import { Editor } from "./index.js";
 
 // The app renders the components and nothing else: no global styles, no theme provider.
 const injectedCss = () =>

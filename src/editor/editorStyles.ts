@@ -1154,6 +1154,19 @@ export const editorStyles = css`
     margin: 0 4px;
   }
 
+  /* the plugins portal their buttons into a slot; its buttons lay out as the toolbar's own */
+  .toolbar .toolbar-slot {
+    display: contents;
+  }
+
+  /* a divider before the insert buttons, only when a plugin put any there */
+  .toolbar .toolbar-slot.divided:not(:empty)::before {
+    content: "";
+    width: 1px;
+    background-color: #eee;
+    margin: 0 4px;
+  }
+
   .sticky-note-container {
     position: absolute;
     z-index: 9;

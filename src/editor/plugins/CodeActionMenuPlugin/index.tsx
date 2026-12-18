@@ -6,17 +6,24 @@
  *
  */
 
-import { type ReactPortal, useEffect, useRef, useState } from "react";
+import { type FC, type ReactPortal, useEffect, useRef, useState } from "react";
 import { $isCodeNode, CodeNode } from "@lexical/code";
 import { getLanguageFriendlyName, normalizeCodeLanguage } from "@lexical/code-prism";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $getNearestNodeFromDOMNode, isHTMLElement } from "lexical";
+import { $getNearestNodeFromDOMNode, isHTMLElement, LexicalEditor } from "lexical";
 import { createPortal } from "react-dom";
 
-import { canBePrettier, CopyButton, PrettierButton } from "./components/index.js";
+import { CopyButton } from "./components/index.js";
 import { useDebounce } from "./utils.js";
 
-export { codeActionMenuPluginStyles } from "./codeActionMenuPluginStyles.js";
+// a button of the code action menu, next to Copy (PrettierButton from @ethberry/mui-lexical/prettier is one)
+export interface ICodeActionProps {
+  // the normalized language of the code block (normalizeCodeLanguage)
+  lang: string;
+  editor: LexicalEditor;
+  getCodeDOMNode: () => HTMLElement | null;
+}
+
 const CODE_PADDING = 8;
 
 interface IPosition {
@@ -24,7 +31,12 @@ interface IPosition {
   right: string;
 }
 
-function CodeActionMenuContainer({ anchorElem }: { anchorElem: HTMLElement }) {
+interface ICodeActionMenuProps {
+  anchorElem: HTMLElement;
+  actions: Array<FC<ICodeActionProps>>;
+}
+
+function CodeActionMenuContainer({ anchorElem, actions }: ICodeActionMenuProps) {
   const [editor] = useLexicalComposerContext();
 
   const [lang, setLang] = useState("");
@@ -133,9 +145,9 @@ function CodeActionMenuContainer({ anchorElem }: { anchorElem: HTMLElement }) {
     <div className="code-action-menu-container" style={{ ...position }}>
       <div className="code-highlight-language">{codeFriendlyName}</div>
       <CopyButton editor={editor} getCodeDOMNode={getCodeDOMNode} />
-      {canBePrettier(normalizedLang) ? (
-        <PrettierButton editor={editor} getCodeDOMNode={getCodeDOMNode} lang={normalizedLang} />
-      ) : null}
+      {actions.map((Action, index) => (
+        <Action key={index} editor={editor} getCodeDOMNode={getCodeDOMNode} lang={normalizedLang} />
+      ))}
     </div>
   );
 }
@@ -156,10 +168,6 @@ function getMouseInfo(event: MouseEvent): {
   }
 }
 
-export const CodeActionMenuPlugin = ({
-  anchorElem = document.body,
-}: {
-  anchorElem?: HTMLElement;
-}): ReactPortal | null => {
-  return createPortal(<CodeActionMenuContainer anchorElem={anchorElem} />, anchorElem);
+export const CodeActionMenuPlugin = ({ anchorElem, actions }: ICodeActionMenuProps): ReactPortal | null => {
+  return createPortal(<CodeActionMenuContainer anchorElem={anchorElem} actions={actions} />, anchorElem);
 };

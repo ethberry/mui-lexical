@@ -4,14 +4,15 @@ name: Manual release Publish
 on:
   workflow_dispatch:
     inputs:
-      # always explicit and never a major: a breaking change ships as a minor
+      # always explicit; a major is released only with the user's yes for that release
       bump:
-        description: "Version bump (minor or patch; a breaking change ships as a minor)"
-        type: choice
+        description: "Version bump: patch, minor or major (a major only with the user's yes)"
         required: true
+        type: choice
         options:
           - patch
           - minor
+          - major
 
 jobs:
   user-publish:
@@ -25,20 +26,19 @@ jobs:
         with:
           node-version: "26.x"
 
-      - name: Authenticate Registry & Configure Git User
+      # before the install: the lockfile resolves @ethberry dev packages from GitHub Packages
+      - name: Authenticate GitHub Packages & Configure Git User
         run: |
           echo "@ethberry:registry=https://npm.pkg.github.com/" >> .npmrc
           echo "//npm.pkg.github.com/:_authToken=$GITHUBTOKEN" >> .npmrc
           git update-index --assume-unchanged .npmrc
-          npx npm-cli-login -u $GITHUBUSER -p $GITHUBTOKEN -e $GITHUBEMAIL -r https://npm.pkg.github.com -s @ethberry --config-path="./"
           git config --global user.name '@ethberry'
           git config --global user.email $GITHUBEMAIL
         env:
           GITHUBTOKEN: ${{ secrets.GITHUBTOKEN }}
-          GITHUBUSER: ${{ secrets.GITHUBUSER }}
           GITHUBEMAIL: ${{ secrets.GITHUBEMAIL }}
 
-      - name: Authenticate check via npm
+      - name: Authenticate GitHub Packages via npm
         run: npm whoami --registry=https://npm.pkg.github.com/
 
       - name: Install Packages npm ci
@@ -47,47 +47,30 @@ jobs:
       - name: Build Packages
         run: npm run build
 
-      - name: Prepare .npmrc for GitHub Packages publish
-        run: |
-          echo "save-exact=true" > .npmrc
-          echo "package-lock=false" >> .npmrc
-          echo "@ethberry:registry=https://npm.pkg.github.com/" >> .npmrc
-          echo "//npm.pkg.github.com/:_authToken=$GITHUBTOKEN" >> .npmrc
-          git update-index --assume-unchanged .npmrc
-        env:
-          GITHUBTOKEN: ${{ secrets.GITHUBTOKEN }}
-
       - name: Version by NPM
-
         run: npm version "$BUMP" -m "[Manual release] [skip ci] %s"
-
         env:
           BUMP: ${{ inputs.bump }}
 
+      # plain npm publish: it fails the step on an error and logs "+ <name>@<version>" on success
+      # (JS-DevTools/npm-publish misreads npm 11's --json output and logs "already published" after publishing)
       - name: Publish to GitHub Packages
-        run: npm publish
-        env:
-          GITHUBTOKEN: ${{ secrets.GITHUBTOKEN }}
+        run: npm publish --ignore-scripts --registry https://npm.pkg.github.com/
 
-      - name: Remove File
-        run: rm -f ./.npmrc
-
-      - name: Authenticate NPM Registry & Configure Git User
+      # the scope now points at npmjs: for a scoped package @ethberry:registry wins over --registry. The token is
+      # enough for npm; git is configured in the first step
+      - name: Authenticate NPM Registry
         run: |
-          echo "save-exact=true" > .npmrc
-          echo "package-lock=false" >> .npmrc
-          git update-index --assume-unchanged .npmrc
           echo "@ethberry:registry=https://registry.npmjs.org/" >> .npmrc
           echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> .npmrc
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+      - name: Authenticate NPM Registry via npm
+        run: npm whoami --registry=https://registry.npmjs.org/
+
       - name: Publish to NPM
-        run: npm publish --access public
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --ignore-scripts --access public --registry https://registry.npmjs.org/
 
       - name: Git push
         run: git push --no-verify && git push --tags --no-verify
-        env:
-          GITHUBTOKEN: ${{ secrets.GITHUBTOKEN }}

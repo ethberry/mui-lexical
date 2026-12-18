@@ -1,29 +1,19 @@
 import { ReactElement } from "react";
-import { CODE_LANGUAGE_FRIENDLY_NAME_MAP } from "@lexical/code-prism";
 
 import { blockTypeToBlockName } from "../context/index.js";
 
 export type TToolbarHistoryControl = "undo" | "redo";
 export type TToolbarTextFormatControl =
   "bold" | "italic" | "underline" | "strikethrough" | "code" | "link" | "leftAlign" | "centerAlign" | "rightAlign";
-export type TToolbarViewFormatControl = "horizontal" | "image" | "video" | "table";
 export type TToolbarClearControl = "formatting" | "editor";
 export type TToolbarBlockFormatControl = keyof typeof blockTypeToBlockName;
-export type TToolbarCodeLanguagesControl = keyof typeof CODE_LANGUAGE_FRIENDLY_NAME_MAP;
-export type TToolbarControl =
-  | TToolbarHistoryControl
-  | TToolbarTextFormatControl
-  | TToolbarViewFormatControl
-  | TToolbarClearControl
-  | "blockFormat"
-  | "codeLanguages";
+export type TToolbarControl = TToolbarHistoryControl | TToolbarTextFormatControl | TToolbarClearControl | "blockFormat";
 
+// the core toolbar; a plugin brings its own buttons (tables, media, extras) and the code language list (code)
 export interface IToolbarControls {
   history?: TToolbarHistoryControl[];
   textFormat?: TToolbarTextFormatControl[];
   blockFormat?: TToolbarBlockFormatControl[];
-  viewFormat?: TToolbarViewFormatControl[];
-  codeLanguages?: TToolbarCodeLanguagesControl[];
   clear?: TToolbarClearControl[];
 }
 

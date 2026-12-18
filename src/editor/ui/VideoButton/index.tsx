@@ -1,7 +1,7 @@
 import React, { FC } from "react";
 
 import { IToolbarComponentProps } from "../../../common/index.js";
-import { InsertVideoDialog } from "../../plugins/index.js";
+import { InsertVideoDialog } from "../../plugins/VideoPlugin/index.js";
 import { useModal } from "../../hooks/index.js";
 import { YoutubeIcon } from "../../images/icons/index.js";
 
@@ -18,7 +18,7 @@ export const VideoButton: FC<IVideoButtonProps> = ({ activeEditor, showModal }) 
       className={"toolbar-item spaced"}
       title="Video"
       type="button"
-      aria-label="Image"
+      aria-label="Video"
     >
       <YoutubeIcon />
     </button>

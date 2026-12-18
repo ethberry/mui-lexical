@@ -25,8 +25,9 @@ import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection"
 import { mergeRegister } from "@lexical/utils";
 
 import { useSharedHistoryContext } from "../../context/index.js";
-import { LinkPlugin } from "../../plugins/index.js";
-import { LexicalContentEditable as ContentEditable, ImageResizer } from "../../ui/index.js";
+import { LinkPlugin } from "../../plugins/LinkPlugin/index.js";
+import { LexicalContentEditable as ContentEditable } from "../../ui/ContentEditable.js";
+import { ImageResizer } from "../../ui/ImageResizer.js";
 import { $isImageNode } from "./ImageNode.js";
 import { ImageBrokenIcon } from "../../images/image-broken.js";
 

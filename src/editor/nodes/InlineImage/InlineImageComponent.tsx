@@ -24,9 +24,13 @@ import { mergeRegister } from "@lexical/utils";
 
 import type { Position } from "./InlineImageNode.js";
 import { $isInlineImageNode } from "./InlineImageNode.js";
-import { useModal } from "../../hooks/index.js";
-import { LinkPlugin } from "../../plugins/index.js";
-import { Button, DialogActions, Select, TextInput, LexicalContentEditable as ContentEditable } from "../../ui/index.js";
+import { useModal } from "../../hooks/useModal.js";
+import { LinkPlugin } from "../../plugins/LinkPlugin/index.js";
+import { Button } from "../../ui/Button.js";
+import { LexicalContentEditable as ContentEditable } from "../../ui/ContentEditable.js";
+import { DialogActions } from "../../ui/Dialog.js";
+import { Select } from "../../ui/Select.js";
+import { TextInput } from "../../ui/TextInput.js";
 
 const imageCache = new Set();
 

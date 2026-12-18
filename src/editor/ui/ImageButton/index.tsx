@@ -1,7 +1,7 @@
 import React, { FC } from "react";
 
 import { IToolbarComponentProps } from "../../../common/index.js";
-import { InsertImageDialog } from "../../plugins/index.js";
+import { InsertImageDialog } from "../../plugins/ImagesPlugin/index.js";
 import { useModal } from "../../hooks/index.js";
 import { FileImageIcon } from "../../images/icons/index.js";
 

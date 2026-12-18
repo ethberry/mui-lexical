@@ -8,7 +8,6 @@
 
 import { FC, Fragment, JSX, Dispatch, useCallback, useEffect, useState } from "react";
 import { $isCodeNode } from "@lexical/code";
-import { CODE_LANGUAGE_MAP } from "@lexical/code-prism";
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { $isListNode, ListNode } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
@@ -16,7 +15,6 @@ import { $isParentElementRTL } from "@lexical/selection";
 import { $isTableNode, $isTableSelection } from "@lexical/table";
 import { $findMatchingParent, $getNearestNodeOfType, $isEditorIsNestedEditor, mergeRegister } from "@lexical/utils";
 import {
-  $getNodeByKey,
   $getSelection,
   $isElementNode,
   $isRangeSelection,
@@ -25,29 +23,22 @@ import {
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_CRITICAL,
   LexicalEditor,
-  NodeKey,
   SELECTION_CHANGE_COMMAND,
 } from "lexical";
 
 import { blockTypeToBlockName, useToolbarState } from "../../context/index.js";
-import { useModal } from "../../hooks/index.js";
 import {
   BlockFormatDropDown,
   BoldButton,
   ClearFormattingButton,
   CodeButton,
-  CodeLanguageDropdown,
   Divider,
-  HorizontalRuleButton,
-  ImageButton,
   ItalicButton,
   LinkButton,
   RedoButton,
   StrikethroughButton,
-  TableButton,
   UnderlineButton,
   UndoButton,
-  VideoButton,
   RightAlignButton,
   LeftAlignButton,
   CenterAlignButton,
@@ -64,6 +55,9 @@ interface IToolbarPluginProps {
   setActiveEditor: Dispatch<LexicalEditor>;
   setIsLinkEditMode: Dispatch<boolean>;
   controls?: IToolbarControls;
+  // the slots the plugins portal their buttons into (EditorPluginContext)
+  onInsertSlot: (element: HTMLDivElement | null) => void;
+  onCodeSlot: (element: HTMLDivElement | null) => void;
 }
 
 export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
@@ -72,9 +66,9 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
   setActiveEditor,
   setIsLinkEditMode,
   controls = toolbarDefaultControls,
+  onInsertSlot,
+  onCodeSlot,
 }): JSX.Element => {
-  const [selectedElementKey, setSelectedElementKey] = useState<NodeKey | null>(null);
-  const [modal, showModal] = useModal();
   const [isEditable, setIsEditable] = useState(() => editor.isEditable());
   const { toolbarState, updateToolbarState } = useToolbarState();
 
@@ -122,7 +116,6 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
         }
 
         if (elementDOM !== null) {
-          setSelectedElementKey(elementKey);
           if ($isListNode(element)) {
             const parentList = $getNearestNodeOfType<ListNode>(anchorNode, ListNode);
             const type = parentList ? parentList.getListType() : element.getListType();
@@ -134,8 +127,7 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
               updateToolbarState("blockType", type as keyof typeof blockTypeToBlockName);
             }
             if ($isCodeNode(element)) {
-              const language = element.getLanguage()!;
-              updateToolbarState("codeLanguage", language ? CODE_LANGUAGE_MAP[language] || language : "");
+              updateToolbarState("codeLanguage", element.getLanguage() ?? "");
               return;
             }
           }
@@ -241,20 +233,6 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
     }
   }, [activeEditor, setIsLinkEditMode, toolbarState.isLink]);
 
-  const onCodeLanguageSelect = useCallback(
-    (value: string) => {
-      activeEditor.update(() => {
-        if (selectedElementKey !== null) {
-          const node = $getNodeByKey(selectedElementKey);
-          if ($isCodeNode(node)) {
-            node.setLanguage(value);
-          }
-        }
-      });
-    },
-    [activeEditor, selectedElementKey],
-  );
-
   const onClearFormatting = useCallback(() => {
     clearFormatting(activeEditor);
   }, [activeEditor]);
@@ -280,16 +258,6 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
           />
         )}
         {!!controls.history?.length && <Divider />}
-      </Fragment>
-    ),
-    codeLanguages: (
-      <Fragment key={"toolbar-code-dropdown"}>
-        <CodeLanguageDropdown
-          disabled={!isEditable}
-          toolbarState={toolbarState}
-          onCodeLanguageSelect={onCodeLanguageSelect}
-          controls={controls.codeLanguages}
-        />
       </Fragment>
     ),
     bold: <BoldButton disabled={!isEditable} activeEditor={activeEditor} isBold={toolbarState.isBold} />,
@@ -327,10 +295,6 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
     ),
     formatting: <ClearFormattingButton disabled={!isEditable} onClick={onClearFormatting} />,
     editor: <ClearEditorButton disabled={!isEditable} onClick={onClearEditor} />,
-    horizontal: <HorizontalRuleButton activeEditor={activeEditor} />,
-    image: <ImageButton activeEditor={activeEditor} showModal={showModal} />,
-    video: <VideoButton activeEditor={activeEditor} showModal={showModal} />,
-    table: <TableButton activeEditor={activeEditor} showModal={showModal} />,
   };
 
   // the controls of a group as a list: each needs its own key
@@ -348,7 +312,7 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
 
       {!!controls.blockFormat?.length && controlsMap.blockFormat}
       {toolbarState.blockType === "code" ? (
-        controlsMap.codeLanguages
+        <div className="toolbar-slot" ref={onCodeSlot} />
       ) : (
         <Fragment key={"toolbar-formats-block"}>
           {!!controls.textFormat?.length && (
@@ -359,19 +323,12 @@ export const ToolbarPlugin: FC<IToolbarPluginProps> = ({
           )}
 
           {!!controls.clear?.length && (
-            <Fragment key={"toolbar-clear-format-block"}>
-              {renderControls(controls.clear)}
-              {!!controls.viewFormat?.length && <Divider />}
-            </Fragment>
+            <Fragment key={"toolbar-clear-format-block"}>{renderControls(controls.clear)}</Fragment>
           )}
 
-          {canViewerSeeInsertDropdown && !!controls.viewFormat?.length && (
-            <Fragment key={"toolbar-view-format-block"}>{renderControls(controls.viewFormat)}</Fragment>
-          )}
+          {canViewerSeeInsertDropdown && <div className="toolbar-slot divided" ref={onInsertSlot} />}
         </Fragment>
       )}
-
-      {modal}
     </div>
   );
 };

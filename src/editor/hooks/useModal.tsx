@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { useCallback, useMemo, useState } from "react";
 
-import { Modal } from "../ui/index.js";
+import { Modal } from "../ui/Modal.js";
 
 export const useModal = (): [
   JSX.Element | null,
