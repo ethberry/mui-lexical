@@ -51,4 +51,4 @@ A 401 from npmjs (`npm whoami`) means the token expired or was revoked; a 404 on
 - `ci-test.yml`: tests on pull requests.
 - `manual.yml`: workflow_dispatch release with required input `bump` (patch | minor | major; major only with the user's yes for that release): the manual steps above, both registries.
 
-Secrets the workflows read: `GITHUBEMAIL`, `GITHUBTOKEN`, `GITHUBUSER`, `NPM_TOKEN`. `NPM_TOKEN` is an npmjs token that can publish `@ethberry/*`; `GITHUBTOKEN` / `GITHUBUSER` / `GITHUBEMAIL` push the release commit and publish to GitHub Packages.
+Secrets the release workflow reads: `GITHUBEMAIL`, `GITHUBTOKEN`, `NPM_TOKEN`; `ci-test.yml` also reads `GITHUBUSER`. `NPM_TOKEN` is an npmjs token that can publish `@ethberry/*`; `GITHUBTOKEN` / `GITHUBEMAIL` push the release commit and publish to GitHub Packages.
