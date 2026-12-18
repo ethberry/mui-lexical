@@ -4,14 +4,15 @@ name: Manual release Publish
 on:
   workflow_dispatch:
     inputs:
-      # always explicit and never a major: a breaking change ships as a minor
+      # always explicit; a major only with the user's yes for that release
       bump:
-        description: "Version bump (minor or patch; a breaking change ships as a minor)"
+        description: "Version bump (patch or minor; major only with the user's yes for this release)"
         type: choice
         required: true
         options:
           - patch
           - minor
+          - major
 
 jobs:
   user-publish:
