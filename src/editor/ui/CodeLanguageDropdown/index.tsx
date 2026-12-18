@@ -1,55 +1,39 @@
 import React from "react";
-import { CODE_LANGUAGE_FRIENDLY_NAME_MAP, getLanguageFriendlyName } from "@lexical/code-prism";
+import { CODE_LANGUAGE_FRIENDLY_NAME_MAP, CODE_LANGUAGE_MAP, getLanguageFriendlyName } from "@lexical/code-prism";
 
 import { DropDown, DropDownItem } from "../DropDown.js";
-import { dropDownActiveClass } from "../../utils/index.js";
-import { ToolbarState } from "../../context/index.js";
-import { TToolbarCodeLanguagesControl } from "../../types/index.js";
+import { dropDownActiveClass } from "../../utils/dropDownActiveClass.js";
 
-function getCodeLanguageOptions(): Array<[string, string]> {
-  const options: Array<[string, string]> = [];
-
-  for (const [lang, friendlyName] of Object.entries(CODE_LANGUAGE_FRIENDLY_NAME_MAP)) {
-    options.push([lang, friendlyName]);
-  }
-
-  return options;
-}
-
-const CODE_LANGUAGE_OPTIONS = getCodeLanguageOptions();
+export type TCodeLanguage = keyof typeof CODE_LANGUAGE_FRIENDLY_NAME_MAP;
 
 interface ICodeLanguageDropdownProps {
-  toolbarState: ToolbarState;
-  onCodeLanguageSelect: (value: string) => void;
+  // the language of the code block as stored (an alias such as "javascript" too)
+  language: string;
+  languages: TCodeLanguage[];
+  onSelect: (language: TCodeLanguage) => void;
   disabled?: boolean;
-  controls?: TToolbarCodeLanguagesControl[];
 }
 
 export const CodeLanguageDropdown = (props: ICodeLanguageDropdownProps) => {
-  const { disabled, toolbarState, controls = [], onCodeLanguageSelect } = props;
-
-  const filteredOptions = controls.length
-    ? CODE_LANGUAGE_OPTIONS.filter(([value]) => controls.includes(value))
-    : CODE_LANGUAGE_OPTIONS;
+  const { language, languages, onSelect, disabled } = props;
+  const current = CODE_LANGUAGE_MAP[language] ?? language;
 
   return (
     <DropDown
       disabled={disabled}
       buttonClassName="toolbar-item code-language"
-      buttonLabel={getLanguageFriendlyName(toolbarState.codeLanguage)}
+      buttonLabel={getLanguageFriendlyName(current)}
       buttonAriaLabel="Select language"
     >
-      {filteredOptions.map(([value, name]) => {
-        return (
-          <DropDownItem
-            className={`item ${dropDownActiveClass(value === toolbarState.codeLanguage)}`}
-            onClick={() => onCodeLanguageSelect(value)}
-            key={value}
-          >
-            <span className="text">{name}</span>
-          </DropDownItem>
-        );
-      })}
+      {languages.map(value => (
+        <DropDownItem
+          className={`item ${dropDownActiveClass(value === current)}`}
+          onClick={() => onSelect(value)}
+          key={value}
+        >
+          <span className="text">{CODE_LANGUAGE_FRIENDLY_NAME_MAP[value]}</span>
+        </DropDownItem>
+      ))}
     </DropDown>
   );
 };

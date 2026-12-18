@@ -4,6 +4,12 @@ import { useState } from "react";
 import { Editor, IEditorProps } from "./Editor.js";
 import { IToolbarControls } from "./types/index.js";
 import { Display } from "../display/index.js";
+import { CodePlugin } from "../code/index.js";
+import { ExtrasPlugin } from "../extras/index.js";
+import { FullEditor } from "../full/index.js";
+import { MediaPlugin } from "../media/index.js";
+import { PrettierButton } from "../prettier/index.js";
+import { TablesPlugin } from "../tables/index.js";
 
 const meta: Meta<typeof Editor> = {
   title: "Editor/Editor",
@@ -13,7 +19,7 @@ const meta: Meta<typeof Editor> = {
     docs: {
       description: {
         component:
-          "Full-featured Lexical Editor with all plugins enabled. Includes toolbar, markdown shortcuts, code highlighting, tables, images, videos, node context menu (right-click), and more.",
+          "The core editor; plugins (CodePlugin, TablesPlugin, MediaPlugin, ExtrasPlugin) are its children. FullEditor mounts them all.",
       },
     },
   },
@@ -27,14 +33,24 @@ export const Default: Story = {
   name: "Default Editor",
   render: () => (
     <div style={{ minHeight: "100vh", backgroundColor: "#f5f5f5" }}>
-      <Editor />
+      <Editor>
+        <CodePlugin actions={[PrettierButton]} />
+        <ExtrasPlugin />
+        <MediaPlugin />
+        <TablesPlugin />
+      </Editor>
     </div>
   ),
 };
 
+export const CoreOnly: Story = {
+  name: "Core Editor (no plugins)",
+  render: () => <Editor />,
+};
+
 export const BottomToolbar: Story = {
   name: "Bottom Toolbar Editor",
-  render: () => <Editor toolbarPlacement="bottom" />,
+  render: () => <FullEditor toolbarPlacement="bottom" />,
 };
 
 export const InContainer: Story = {
@@ -51,7 +67,7 @@ export const InContainer: Story = {
         backgroundColor: "#fff",
       }}
     >
-      <Editor />
+      <FullEditor />
     </div>
   ),
 };
@@ -73,7 +89,7 @@ export const WithCustomHeight: Story = {
         flexDirection: "column",
       }}
     >
-      <Editor />
+      <FullEditor />
     </div>
   ),
 };
@@ -90,7 +106,7 @@ export const Compact: Story = {
         backgroundColor: "#fff",
       }}
     >
-      <Editor />
+      <FullEditor />
     </div>
   ),
 };
@@ -129,7 +145,6 @@ export const WithCustomControls: Story = {
       history: ["undo", "redo"],
       blockFormat: ["paragraph", "h1", "h2", "h3", "h4", "quote", "code"],
       textFormat: ["bold", "italic", "strikethrough", "link", "leftAlign", "centerAlign", "rightAlign"],
-      viewFormat: ["image", "table"],
       clear: ["formatting"],
     };
 
@@ -145,7 +160,10 @@ export const WithCustomControls: Story = {
           backgroundColor: "#fff",
         }}
       >
-        <Editor controls={customControls} />
+        <Editor controls={customControls}>
+          <MediaPlugin />
+          <TablesPlugin />
+        </Editor>
       </div>
     );
   },
@@ -174,7 +192,7 @@ export const WithDisplay: Story = {
             backgroundColor: "#fff",
           }}
         >
-          <Editor onStateChange={onChangeState} />
+          <FullEditor onStateChange={onChangeState} />
         </div>
         <div
           style={{

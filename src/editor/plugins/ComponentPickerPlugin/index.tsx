@@ -29,6 +29,7 @@ import {
 } from "lexical";
 import * as ReactDOM from "react-dom";
 
+import { EditorPlugin, useEditorPluginContext } from "../../context/index.js";
 import { useModal } from "../../hooks/index.js";
 import { InsertImageDialog } from "../ImagesPlugin/index.js";
 import { InsertTableDialog } from "../TablePlugin.js";
@@ -109,10 +110,11 @@ function ComponentPickerMenuItem({
   );
 }
 
-function getDynamicOptions(editor: LexicalEditor, queryString: string) {
+// tables and images only while their plugins (TablesPlugin, MediaPlugin) are mounted: without them nothing inserts
+function getDynamicOptions(editor: LexicalEditor, queryString: string, plugins: EditorPlugin[]) {
   const options: ComponentPickerOption[] = [];
 
-  if (queryString == null) {
+  if (!plugins.includes(EditorPlugin.TABLES)) {
     return options;
   }
 
@@ -139,7 +141,9 @@ function getDynamicOptions(editor: LexicalEditor, queryString: string) {
 
 type ShowModal = ReturnType<typeof useModal>[1];
 
-function getBaseOptions(editor: LexicalEditor, showModal: ShowModal) {
+function getBaseOptions(editor: LexicalEditor, showModal: ShowModal, plugins: EditorPlugin[]) {
+  const hasTables = plugins.includes(EditorPlugin.TABLES);
+  const hasMedia = plugins.includes(EditorPlugin.MEDIA);
   return [
     new ComponentPickerOption("Paragraph", {
       icon: <TextParagraphIcon />,
@@ -166,12 +170,16 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal) {
             }),
         }),
     ),
-    new ComponentPickerOption("Table", {
-      icon: <TableIcon />,
-      keywords: ["table", "grid", "spreadsheet", "rows", "columns"],
-      onSelect: () =>
-        showModal("Insert Table", onClose => <InsertTableDialog activeEditor={editor} onClose={onClose} />),
-    }),
+    ...(hasTables
+      ? [
+          new ComponentPickerOption("Table", {
+            icon: <TableIcon />,
+            keywords: ["table", "grid", "spreadsheet", "rows", "columns"],
+            onSelect: () =>
+              showModal("Insert Table", onClose => <InsertTableDialog activeEditor={editor} onClose={onClose} />),
+          }),
+        ]
+      : []),
     new ComponentPickerOption("Numbered List", {
       icon: <ListOlIcon />,
       keywords: ["numbered list", "ordered list", "ol"],
@@ -223,12 +231,16 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal) {
       keywords: ["horizontal rule", "divider", "hr"],
       onSelect: () => editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined),
     }),
-    new ComponentPickerOption("Image", {
-      icon: <FileImageIcon />,
-      keywords: ["image", "photo", "picture", "file"],
-      onSelect: () =>
-        showModal("Insert Image", onClose => <InsertImageDialog activeEditor={editor} onClose={onClose} />),
-    }),
+    ...(hasMedia
+      ? [
+          new ComponentPickerOption("Image", {
+            icon: <FileImageIcon />,
+            keywords: ["image", "photo", "picture", "file"],
+            onSelect: () =>
+              showModal("Insert Image", onClose => <InsertImageDialog activeEditor={editor} onClose={onClose} />),
+          }),
+        ]
+      : []),
     ...(["left", "center", "right", "justify"] as const).map(
       alignment =>
         new ComponentPickerOption(`Align ${alignment}`, {
@@ -243,6 +255,7 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal) {
 export const ComponentPickerMenuPlugin = (): JSX.Element => {
   const [editor] = useLexicalComposerContext();
   const [modal, showModal] = useModal();
+  const { plugins } = useEditorPluginContext();
   const [queryString, setQueryString] = useState<string | null>(null);
 
   const checkForTriggerMatch = useBasicTypeaheadTriggerMatch("/", {
@@ -250,7 +263,7 @@ export const ComponentPickerMenuPlugin = (): JSX.Element => {
   });
 
   const options = useMemo(() => {
-    const baseOptions = getBaseOptions(editor, showModal);
+    const baseOptions = getBaseOptions(editor, showModal, plugins);
 
     if (!queryString) {
       return baseOptions;
@@ -259,10 +272,10 @@ export const ComponentPickerMenuPlugin = (): JSX.Element => {
     const regex = new RegExp(queryString, "i");
 
     return [
-      ...getDynamicOptions(editor, queryString),
+      ...getDynamicOptions(editor, queryString, plugins),
       ...baseOptions.filter(option => regex.test(option.title) || option.keywords.some(keyword => regex.test(keyword))),
     ];
-  }, [editor, queryString, showModal]);
+  }, [editor, queryString, showModal, plugins]);
 
   const onSelectOption = useCallback(
     (

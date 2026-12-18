@@ -1,13 +1,13 @@
-import { $isCodeNode } from "@lexical/code";
-import { $getNearestNodeFromDOMNode, LexicalEditor } from "lexical";
-import { Options } from "prettier";
+import type { FC } from "react";
 import { useState } from "react";
+import { $isCodeNode } from "@lexical/code";
+import { $getNearestNodeFromDOMNode } from "lexical";
+import type { Options } from "prettier";
 
-interface IPrettierButtonProps {
-  lang: string;
-  editor: LexicalEditor;
-  getCodeDOMNode: () => HTMLElement | null;
-}
+import type { ICodeActionProps } from "../editor/plugins/CodeActionMenuPlugin/index.js";
+
+// @ethberry/mui-lexical/prettier: a code action menu button that formats the code block with prettier (an optional
+// peer); pass it to CodePlugin's actions. Prettier and its parsers load on the first click.
 
 const PRETTIER_PARSER_MODULES = {
   css: [() => import("prettier/plugins/postcss")],
@@ -40,7 +40,7 @@ const PRETTIER_OPTIONS_BY_LANG: Record<string, Options> = {
 
 const LANG_CAN_BE_PRETTIER = Object.keys(PRETTIER_OPTIONS_BY_LANG);
 
-export function canBePrettier(lang: string): boolean {
+function canBePrettier(lang: string): boolean {
   return LANG_CAN_BE_PRETTIER.includes(lang);
 }
 
@@ -53,9 +53,13 @@ function getPrettierOptions(lang: string): Options {
   return options;
 }
 
-export const PrettierButton = ({ lang, editor, getCodeDOMNode }: IPrettierButtonProps) => {
+export const PrettierButton: FC<ICodeActionProps> = ({ lang, editor, getCodeDOMNode }) => {
   const [syntaxError, setSyntaxError] = useState<string>("");
   const [tipsVisible, setTipsVisible] = useState<boolean>(false);
+
+  if (!canBePrettier(lang)) {
+    return null;
+  }
 
   async function handleClick(): Promise<void> {
     const codeDOMNode = getCodeDOMNode();

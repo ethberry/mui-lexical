@@ -1,6 +1,7 @@
 # mui-lexical
 
-`@ethberry/mui-lexical`: a rich text editor on Lexical for MUI apps. A single package, not a monorepo. `mui-packages` (`mui-inputs-lexical`) wraps it as a form input.
+`@ethberry/mui-lexical`: a rich text editor on Lexical for MUI apps. A single package, not a monorepo. A core `Editor`
+plus plugins and `Display` on their own subpath exports (`docs/editor.md`, "Entry points"). `mui-packages` (`mui-inputs-lexical`) wraps it as a form input.
 
 ## Place in the package levels
 
@@ -21,6 +22,8 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages. Released befor
 - All `lexical` / `@lexical/*` packages are on one exact version; update them together in one change.
 - ESM only (`nodenext`, `.js` in relative imports). Tests run on Vitest (`vitest.config.ts`, jsdom; global mocks in `vitest.setup.ts`), with explicit imports from `vitest`.
 - The version is set by the release workflow (`npm version`), not by conventional commits.
+- No barrel on a path the core or `Display` reaches: a plugin is imported by its own module, never through an index
+  that re-exports every plugin or button (`src/entries.test.ts` checks the built import graph).
 - Published as plain code, not obfuscated, on purpose: a single public package (ADR 0001 in ethberry/common-packages). Do not add an obfuscate step.
 
 ## Docs

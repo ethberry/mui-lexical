@@ -67,11 +67,47 @@
   },
   "exports": {
     ".": {
-      "default": "./dist/index.js",
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "default": "./dist/index.js"
+    },
+    "./display": {
+      "types": "./dist/display/index.d.ts",
+      "import": "./dist/display/index.js",
+      "default": "./dist/display/index.js"
+    },
+    "./code": {
+      "types": "./dist/code/index.d.ts",
+      "import": "./dist/code/index.js",
+      "default": "./dist/code/index.js"
+    },
+    "./prettier": {
+      "types": "./dist/prettier/index.d.ts",
+      "import": "./dist/prettier/index.js",
+      "default": "./dist/prettier/index.js"
+    },
+    "./tables": {
+      "types": "./dist/tables/index.d.ts",
+      "import": "./dist/tables/index.js",
+      "default": "./dist/tables/index.js"
+    },
+    "./media": {
+      "types": "./dist/media/index.d.ts",
+      "import": "./dist/media/index.js",
+      "default": "./dist/media/index.js"
+    },
+    "./extras": {
+      "types": "./dist/extras/index.d.ts",
+      "import": "./dist/extras/index.js",
+      "default": "./dist/extras/index.js"
+    },
+    "./full": {
+      "types": "./dist/full/index.d.ts",
+      "import": "./dist/full/index.js",
+      "default": "./dist/full/index.js"
     }
   },
+  "sideEffects": false,
   "homepage": "https://github.com/ethberry/mui-lexical#readme",
   "keywords": [
     "material-ui",
@@ -93,6 +129,7 @@
     "@mui/material": "^9.5.0",
     "@mui/system": "^9.5.0",
     "lexical": "^0.54.0",
+    "prettier": "^3.10.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -117,5 +154,10 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "6.1.0"
+  "version": "6.1.0",
+  "peerDependenciesMeta": {
+    "prettier": {
+      "optional": true
+    }
+  }
 }

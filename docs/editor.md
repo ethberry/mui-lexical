@@ -1,8 +1,54 @@
 # Editor and Display
 
-`@ethberry/mui-lexical` exports two components on Lexical: `Editor` (rich text editing) and `Display` (read-only
-rendering of a saved document). Both bring their own CSS: an app renders them with no setup.
+`@ethberry/mui-lexical` is a rich text editor on Lexical: `Editor` (rich text editing) with opt-in plugins, and
+`Display` (read-only rendering of a saved document). Both bring their own CSS: an app renders them with no setup.
 The form input `LexicalTextEditor` of `@ethberry/mui-inputs-lexical` (mui-packages) wraps `Editor`.
+
+## Entry points
+
+An app imports only what it uses, and its bundle carries only that (`"sideEffects": false`):
+
+| Import                           | Exports                             | What it adds                                                                                           |
+| -------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `@ethberry/mui-lexical`          | `Editor`, `IEditorProps`, the nodes | the core editor                                                                                        |
+| `@ethberry/mui-lexical/display`  | `Display`                           | read-only rendering; reaches neither the editor nor a plugin                                           |
+| `@ethberry/mui-lexical/code`     | `CodePlugin`, `ICodeActionProps`    | Prism highlight of code blocks, the code action menu (Copy, plus `actions`), the toolbar language list |
+| `@ethberry/mui-lexical/prettier` | `PrettierButton`                    | a code action that formats the block; needs `prettier` (an optional peer), loaded on the first click   |
+| `@ethberry/mui-lexical/tables`   | `TablesPlugin`                      | tables, cell resizer, cell action menu, hover actions, the Table button                                |
+| `@ethberry/mui-lexical/media`    | `MediaPlugin`                       | images and video with their buttons                                                                    |
+| `@ethberry/mui-lexical/extras`   | `ExtrasPlugin`                      | the component picker (`/`), horizontal rules with their button, markdown shortcuts                     |
+| `@ethberry/mui-lexical/full`     | `FullEditor`                        | `Editor` with Code, Extras, Media and Tables (no Prettier); `children` add more                        |
+
+`src/entries.test.ts` walks the import graph of the built `dist` from each entry: the core and `/display` reach no
+prettier, Prism or table plugin, `/display` no editor, toolbar or plugin entry, and no entry but `/prettier` reaches
+prettier. Three barrels used to pull the whole editor into `Display` (`plugins/index`, `ui/index` through the
+Image / Video / Table buttons, and the styles); `plugins/index` is gone, and nodes, styles and `useModal` import
+their modules directly.
+
+## Core and plugins
+
+The core `Editor` mounts: rich text, history, on-change, lists and check lists (the block format list offers them),
+links with the floating link editor, clickable links (read-only), tab indentation, clear editor, keyboard shortcuts,
+the floating text-format toolbar and the toolbar (history, block format, text format, clear, link, align).
+
+A plugin is a child of `Editor` (`<Editor><TablesPlugin /></Editor>`); outside an editor it throws "A mui-lexical
+plugin must be rendered as a child of Editor". It reads `EditorPluginContext` (`src/editor/context`): the active
+editor, the floating anchor element, the narrow-viewport flag, the toolbar slots and the mounted plugins.
+
+- **Toolbar slots.** The toolbar renders an insert slot (hidden toolbar, a code block and an image caption have none)
+  and, in a code block, a code slot instead of the format groups. A plugin portals its buttons into a slot, so the
+  buttons follow the order of the plugins among the children; a divider precedes the insert slot when it has a
+  button. `FullEditor` gives Horizontal Rule, Image, Video, Table.
+- **Component picker.** It offers Table (and `NxM` tables) only while `TablesPlugin` is mounted, and Image only while
+  `MediaPlugin` is: without them the commands have no handler and nothing would be inserted. Plugins register
+  themselves with `useRegisterEditorPlugin`.
+- **Code.** `CodePlugin languages` limits the language list (17 by default, `codeLanguagesDefault`); a choice sets
+  the language of the code block that holds the selection. `actions` are rendered after Copy with
+  `ICodeActionProps` (`lang` normalized, `editor`, `getCodeDOMNode`); `PrettierButton` renders nothing for a
+  language prettier cannot format (css, html, js, markdown, typescript can).
+- **Nodes.** Every node (`MuiLexicalNodes`) is registered by the core and by `Display`, plugins' nodes too: Lexical
+  cannot add a node type after the composer is created, and a document a full editor saved must load anywhere. An
+  editor without a plugin shows its nodes but offers no way to insert them.
 
 ## Data
 
@@ -44,15 +90,17 @@ Props (`IEditorProps`), all optional:
   editor mounts; a later change of the prop does not reload the editor.
 - `readOnly`: the editor is not editable; links are clickable only then.
 - `placeholder` (default "Enter some rich text..."), `autoFocus`.
-- `hideToolbar`, `toolbarPlacement` (`top` by default or `bottom`), `controls`: which toolbar buttons and floating
-  text-format buttons are shown (`IToolbarControls`).
+- `hideToolbar`, `toolbarPlacement` (`top` by default or `bottom`), `controls`: which core toolbar buttons and
+  floating text-format buttons are shown (`IToolbarControls`: `history`, `blockFormat`, `textFormat`, `clear`).
+  Plugin buttons come with their plugins.
+- `children`: the plugins.
 - `onStateChange(state)`: every editor update, also selection changes; the caller compares the content itself.
   `onTextChange(text)`: the plain text of the root on every update.
 - `onBlur`, `onFocus`: of the contenteditable.
 - `data-testid`: put on the contenteditable, the element a test types into. Nothing else carries a test id.
 
-Errors thrown inside Lexical (`onError`) are rethrown. The floating toolbars (link editor, table cell actions, code
-actions, table hover actions, text format) are anchored in the editor's own element; the code / table hover and
+Errors thrown inside Lexical (`onError`) are rethrown. The floating toolbars (link editor, text format, and the
+plugins' table cell actions, code actions, table hover actions) are anchored in the editor's own element; the code / table hover and
 text-format ones are hidden on narrow viewports.
 
 ## Styles
