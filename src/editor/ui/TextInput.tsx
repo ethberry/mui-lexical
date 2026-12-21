@@ -1,9 +1,9 @@
 import type { JSX } from "react";
-import { HTMLInputTypeAttribute } from "react";
+import { HTMLInputTypeAttribute, useId } from "react";
 import { css } from "@mui/material";
 
 type Props = Readonly<{
-  "data-test-id"?: string;
+  "data-testid"?: string;
   label: string;
   onChange: (val: string) => void;
   placeholder?: string;
@@ -11,18 +11,23 @@ type Props = Readonly<{
   type?: HTMLInputTypeAttribute;
 }>;
 
+// the label names the input (htmlFor / id), so the field has an accessible name
 export const TextInput = ({
   label,
   value,
   onChange,
   placeholder = "",
-  "data-test-id": dataTestId,
+  "data-testid": dataTestId,
   type = "text",
 }: Props): JSX.Element => {
+  const id = useId();
   return (
     <div className="Input__wrapper">
-      <label className="Input__label">{label}</label>
+      <label className="Input__label" htmlFor={id}>
+        {label}
+      </label>
       <input
+        id={id}
         type={type}
         className="Input__input"
         placeholder={placeholder}
@@ -30,7 +35,7 @@ export const TextInput = ({
         onChange={e => {
           onChange(e.target.value);
         }}
-        data-test-id={dataTestId}
+        data-testid={dataTestId}
       />
     </div>
   );

@@ -97,7 +97,21 @@ Props (`IEditorProps`), all optional:
 - `onStateChange(state)`: every editor update, also selection changes; the caller compares the content itself.
   `onTextChange(text)`: the plain text of the root on every update.
 - `onBlur`, `onFocus`: of the contenteditable.
-- `data-testid`: put on the contenteditable, the element a test types into. Nothing else carries a test id.
+- `data-testid`: put on the contenteditable, the element a test types into. The prop sets no other test id.
+
+## Insert modals
+
+The Insert Table, Insert Image, Insert Video and Update Inline Image modals (`useModal`, `ui/Modal`) are MUI `Modal`s
+with a `Backdrop`, at the theme's `zIndex.modal`. An editor inside a MUI `Dialog` opens them above it: the later modal
+is later in the body, MUI hides the dialog under it from assistive technology, and the focus trap and Escape belong
+to the topmost modal, so Escape closes the insert modal and not the dialog. A click on the backdrop closes it only with
+`closeOnClickOutside`.
+
+Their fields are `ui/TextInput`: the `<label>` is tied to the `<input>`, so a field is found by its label, and each
+field and confirm button has a fixed `data-testid` (`table-modal-rows`, `table-modal-columns`,
+`image-modal-url-input`, `image-modal-alt-text-input`, `image-modal-confirm-btn`, `image-modal-file-upload-btn`,
+`video-modal-url-input`, `video-modal-confirm-btn`). The table action menu buttons carry `data-testid` too
+(`table-insert-row-above`, `table-delete`, …).
 
 Errors thrown inside Lexical (`onError`) are rethrown. The floating toolbars (link editor, text format, and the
 plugins' table cell actions, code actions, table hover actions) are anchored in the editor's own element; the code / table hover and

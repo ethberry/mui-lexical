@@ -52,17 +52,17 @@ export function InsertImageUriDialogBody({ onClick }: { onClick: (payload: Inser
         placeholder="i.e. https://source.unsplash.com/random"
         onChange={setSrc}
         value={src}
-        data-test-id="image-modal-url-input"
+        data-testid="image-modal-url-input"
       />
       <TextInput
         label="Alt Text"
         placeholder="Random unsplash image"
         onChange={setAltText}
         value={altText}
-        data-test-id="image-modal-alt-text-input"
+        data-testid="image-modal-alt-text-input"
       />
       <DialogActions>
-        <Button data-test-id="image-modal-confirm-btn" disabled={isDisabled} onClick={() => onClick({ altText, src })}>
+        <Button data-testid="image-modal-confirm-btn" disabled={isDisabled} onClick={() => onClick({ altText, src })}>
           Confirm
         </Button>
       </DialogActions>
