@@ -35,11 +35,11 @@ export function InsertVideoDialog({
         placeholder="i.e. https://www.youtube.com"
         onChange={setUrl}
         value={url}
-        data-test-id="video-modal-url-input"
+        data-testid="video-modal-url-input"
       />
       <DialogActions>
         <Button
-          data-test-id="video-modal-confirm-btn"
+          data-testid="video-modal-confirm-btn"
           disabled={isDisabled}
           onClick={() => {
             activeEditor.dispatchCommand(INSERT_VIDEO_COMMAND, { url });

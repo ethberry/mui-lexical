@@ -138,7 +138,7 @@ export const UpdateInlineImageDialog = ({
           placeholder="Descriptive alternative text"
           onChange={setAltText}
           value={altText}
-          data-test-id="image-modal-alt-text-input"
+          data-testid="image-modal-alt-text-input"
         />
       </div>
 
@@ -161,7 +161,7 @@ export const UpdateInlineImageDialog = ({
       </div>
 
       <DialogActions>
-        <Button data-test-id="image-modal-file-upload-btn" onClick={() => handleOnConfirm()}>
+        <Button data-testid="image-modal-file-upload-btn" onClick={() => handleOnConfirm()}>
           Confirm
         </Button>
       </DialogActions>

@@ -1,72 +1,10 @@
 import type { JSX } from "react";
-import { ReactNode, useEffect, useRef } from "react";
-import { isDOMNode } from "lexical";
-import { createPortal } from "react-dom";
-import { css } from "@mui/material";
+import { ReactNode, useId } from "react";
+import { Backdrop, css, Modal as MuiModal } from "@mui/material";
 
-const PortalImpl = ({
-  onClose,
-  children,
-  title,
-  closeOnClickOutside,
-}: {
-  children: ReactNode;
-  closeOnClickOutside: boolean;
-  onClose: () => void;
-  title: string;
-}) => {
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (modalRef.current !== null) {
-      modalRef.current.focus();
-    }
-  }, []);
-
-  useEffect(() => {
-    let modalOverlayElement: HTMLElement | null = null;
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    const clickOutsideHandler = (event: MouseEvent) => {
-      const target = event.target;
-      if (modalRef.current !== null && isDOMNode(target) && !modalRef.current.contains(target) && closeOnClickOutside) {
-        onClose();
-      }
-    };
-    const modelElement = modalRef.current;
-    if (modelElement !== null) {
-      modalOverlayElement = modelElement.parentElement;
-      if (modalOverlayElement !== null) {
-        modalOverlayElement.addEventListener("click", clickOutsideHandler);
-      }
-    }
-
-    window.addEventListener("keydown", handler);
-
-    return () => {
-      window.removeEventListener("keydown", handler);
-      if (modalOverlayElement !== null) {
-        modalOverlayElement?.removeEventListener("click", clickOutsideHandler);
-      }
-    };
-  }, [closeOnClickOutside, onClose]);
-
-  return (
-    <div className="Modal__overlay" role="dialog">
-      <div className="Modal__modal" tabIndex={-1} ref={modalRef}>
-        <h2 className="Modal__title">{title}</h2>
-        <button className="Modal__closeButton" aria-label="Close modal" type="button" onClick={onClose}>
-          X
-        </button>
-        <div className="Modal__content">{children}</div>
-      </div>
-    </div>
-  );
-};
-
+// The editor's insert dialogs (table, image, video). A MUI Modal: it sits at the theme's modal z-index above any MUI
+// Dialog the editor is in (a later modal stacks on top), and the focus trap belongs to the topmost modal, so the
+// fields of this one take the focus and the keys. Escape closes it; a click outside closes it with closeOnClickOutside.
 export const Modal = ({
   onClose,
   children,
@@ -78,11 +16,26 @@ export const Modal = ({
   onClose: () => void;
   title: string;
 }): JSX.Element => {
-  return createPortal(
-    <PortalImpl onClose={onClose} title={title} closeOnClickOutside={closeOnClickOutside}>
-      {children}
-    </PortalImpl>,
-    document.body,
+  const titleId = useId();
+
+  const handleClose = (_event: object, reason: "backdropClick" | "escapeKeyDown") => {
+    if (reason === "escapeKeyDown" || closeOnClickOutside) {
+      onClose();
+    }
+  };
+
+  return (
+    <MuiModal open onClose={handleClose} className="Modal__overlay" slots={{ backdrop: Backdrop }}>
+      <div className="Modal__modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        <h2 className="Modal__title" id={titleId}>
+          {title}
+        </h2>
+        <button className="Modal__closeButton" aria-label="Close modal" type="button" onClick={onClose}>
+          X
+        </button>
+        <div className="Modal__content">{children}</div>
+      </div>
+    </MuiModal>
   );
 };
 
@@ -91,16 +44,7 @@ export const lexicalModalStyles = css`
     display: flex;
     justify-content: center;
     align-items: center;
-    position: fixed;
     flex-direction: column;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: rgba(40, 40, 40, 0.6);
-    flex-grow: 0;
-    flex-shrink: 1;
-    z-index: 100;
   }
 
   .Modal__modal {

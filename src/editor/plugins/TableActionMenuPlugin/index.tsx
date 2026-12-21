@@ -310,7 +310,7 @@ function TableActionMenu({
       }}
     >
       {mergeCellButton}
-      <button type="button" className="item" onClick={() => toggleRowStriping()} data-test-id="table-row-striping">
+      <button type="button" className="item" onClick={() => toggleRowStriping()} data-testid="table-row-striping">
         <span className="text">Toggle Row Striping</span>
       </button>
       <DropDown
@@ -356,7 +356,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => toggleFirstRowFreeze()}
-        data-test-id="table-freeze-first-row"
+        data-testid="table-freeze-first-row"
       >
         <span className="text">Toggle First Row Freeze</span>
       </button>
@@ -364,7 +364,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => toggleFirstColumnFreeze()}
-        data-test-id="table-freeze-first-column"
+        data-testid="table-freeze-first-column"
       >
         <span className="text">Toggle First Column Freeze</span>
       </button>
@@ -373,7 +373,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => insertTableRowAtSelection(false)}
-        data-test-id="table-insert-row-above"
+        data-testid="table-insert-row-above"
       >
         <span className="text">Insert {selectionCounts.rows === 1 ? "row" : `${selectionCounts.rows} rows`} above</span>
       </button>
@@ -381,7 +381,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => insertTableRowAtSelection(true)}
-        data-test-id="table-insert-row-below"
+        data-testid="table-insert-row-below"
       >
         <span className="text">Insert {selectionCounts.rows === 1 ? "row" : `${selectionCounts.rows} rows`} below</span>
       </button>
@@ -390,7 +390,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => insertTableColumnAtSelection(false)}
-        data-test-id="table-insert-column-before"
+        data-testid="table-insert-column-before"
       >
         <span className="text">
           Insert {selectionCounts.columns === 1 ? "column" : `${selectionCounts.columns} columns`} left
@@ -400,7 +400,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => insertTableColumnAtSelection(true)}
-        data-test-id="table-insert-column-after"
+        data-testid="table-insert-column-after"
       >
         <span className="text">
           Insert {selectionCounts.columns === 1 ? "column" : `${selectionCounts.columns} columns`} right
@@ -411,7 +411,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => deleteTableColumnAtSelection()}
-        data-test-id="table-delete-columns"
+        data-testid="table-delete-columns"
       >
         <span className="text">Delete column</span>
       </button>
@@ -419,15 +419,15 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => deleteTableRowAtSelection()}
-        data-test-id="table-delete-rows"
+        data-testid="table-delete-rows"
       >
         <span className="text">Delete row</span>
       </button>
-      <button type="button" className="item" onClick={() => deleteTableAtSelection()} data-test-id="table-delete">
+      <button type="button" className="item" onClick={() => deleteTableAtSelection()} data-testid="table-delete">
         <span className="text">Delete table</span>
       </button>
       <hr />
-      <button type="button" className="item" onClick={() => toggleTableRowIsHeader()} data-test-id="table-row-header">
+      <button type="button" className="item" onClick={() => toggleTableRowIsHeader()} data-testid="table-row-header">
         <span className="text">
           {(tableCellNode.__headerState & TableCellHeaderStates.ROW) === TableCellHeaderStates.ROW ? "Remove" : "Add"}{" "}
           row header
@@ -437,7 +437,7 @@ function TableActionMenu({
         type="button"
         className="item"
         onClick={() => toggleTableColumnIsHeader()}
-        data-test-id="table-column-header"
+        data-testid="table-column-header"
       >
         <span className="text">
           {(tableCellNode.__headerState & TableCellHeaderStates.COLUMN) === TableCellHeaderStates.COLUMN

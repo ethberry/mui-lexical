@@ -5,7 +5,7 @@ import { css, Button as MUIButton } from "@mui/material";
 import { joinClasses } from "../utils/index.js";
 
 export const Button = ({
-  "data-test-id": dataTestId,
+  "data-testid": dataTestId,
   children,
   className,
   onClick,
@@ -13,7 +13,7 @@ export const Button = ({
   small,
   title,
 }: {
-  "data-test-id"?: string;
+  "data-testid"?: string;
   children: ReactNode;
   className?: string;
   disabled?: boolean;
@@ -28,7 +28,7 @@ export const Button = ({
       onClick={onClick}
       title={title}
       aria-label={title}
-      {...(dataTestId && { "data-test-id": dataTestId })}
+      data-testid={dataTestId}
     >
       {children}
     </MUIButton>
