@@ -117,8 +117,8 @@ export function InsertTableDialog({
         data-testid="table-modal-columns"
         type="number"
       />
-      <DialogActions data-testid="table-model-confirm-insert">
-        <Button disabled={isDisabled} onClick={onClick}>
+      <DialogActions>
+        <Button data-testid="table-modal-confirm-insert" disabled={isDisabled} onClick={onClick}>
           Confirm
         </Button>
       </DialogActions>

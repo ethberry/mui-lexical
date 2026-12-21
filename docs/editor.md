@@ -109,7 +109,7 @@ to the topmost modal, so Escape closes the insert modal and not the dialog. A cl
 
 Their fields are `ui/TextInput`: the `<label>` is tied to the `<input>`, so a field is found by its label, and each
 field and confirm button has a fixed `data-testid` (`table-modal-rows`, `table-modal-columns`,
-`image-modal-url-input`, `image-modal-alt-text-input`, `image-modal-confirm-btn`, `image-modal-file-upload-btn`,
+`table-modal-confirm-insert`, `image-modal-url-input`, `image-modal-alt-text-input`, `image-modal-confirm-btn`, `image-modal-file-upload-btn`,
 `video-modal-url-input`, `video-modal-confirm-btn`). The table action menu buttons carry `data-testid` too
 (`table-insert-row-above`, `table-delete`, …).
 
